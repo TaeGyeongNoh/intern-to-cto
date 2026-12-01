@@ -7,6 +7,7 @@ import {
 
 /** 만원 단위 → "3,800만원" / "1억 2,000만원" */
 export function won(v: number): string {
+  if (v < 0) return `−${won(-v)}`;
   const eok = Math.floor(v / 10000);
   const rest = v % 10000;
   if (eok === 0) return `${rest.toLocaleString('ko-KR')}만원`;

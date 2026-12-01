@@ -15,6 +15,9 @@ export const MIN_STAKE = 100;
 /** 풀매수 번아웃 (시세 새로고침 강박). 휴식 물건 하나가 줄이는 양(4~25)보다 작게 둔 디자인 값 */
 export const ALL_IN_BURNOUT = 4;
 
+/** 투자로 순자산이 0 아래로 내려가면 붙는 플래그. 그 자리에서 커리어가 끝난다 (파산 엔딩) */
+export const BANKRUPT_FLAG = 'bankrupt';
+
 /** 한 번 산 물건 표시 플래그 (콘텐츠 조건에서 `shop:jeonse`처럼 쓴다) */
 export const shopFlag = (id: string): string => `shop:${id}`;
 
@@ -111,7 +114,11 @@ export function buyItem(
     const back = Math.round(cost * (ok ? item.gamble.win : item.gamble.lose));
     next = { ...next, assets: next.assets + back, investNet: next.investNet + back - cost };
     if (cost === s.assets) next = applyEffects(next, { burnout: ALL_IN_BURNOUT });
-    feed.push(`${item.name} — ${ok ? '성공' : '실패'} (${man(back)} 회수)`);
+    feed.push(`${item.name} — ${ok ? '성공' : '실패'} (${back < 0 ? `반대매매 뒤 빚 ${man(-back)}` : `${man(back)} 회수`})`);
+    if (next.assets < 0) {
+      next = applyEffects(next, { retire: true, flags: [BANKRUPT_FLAG], story: `${s.year}년 · ${item.name}에 전 재산을 걸었다가 파산했다. 빚 ${man(-next.assets)}.` });
+      feed.push('파산. 증권사 문자가 장애 알림보다 무섭다.');
+    }
     gamble = { ok, stake: cost, back };
   }
   return { state: next, feed, gamble };

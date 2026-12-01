@@ -37,7 +37,10 @@ function effectChips(item: ShopItem, st: GameState): Effect[] {
   if (item.gamble) {
     const g = item.gamble;
     out.push({ text: `${MARKET_LABELS[st.market]} ${pct(investChance(item, st.market))} 확률로 ×${g.win}`, good: true });
-    out.push({ text: `아니면 ×${g.lose}`, good: false });
+    if (g.lose < 0) {
+      out.push({ text: `아니면 원금을 다 잃고 ${Math.round(-g.lose * 100)}% 빚`, good: false });
+      out.push({ text: '풀매수 실패면 파산', good: false });
+    } else out.push({ text: `아니면 ×${g.lose}`, good: false });
     out.push({ text: `풀매수면 번아웃 +${ALL_IN_BURNOUT}`, good: false });
   }
   return out;

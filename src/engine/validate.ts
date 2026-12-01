@@ -68,6 +68,7 @@ export function validateContent(c: Content): string[] {
   const checkCondition = (where: string, cond?: Condition) => {
     const y = cond?.minYearsAtCompany;
     if (y !== undefined && !(Number.isInteger(y) && y >= 1)) errs.push(`${where}: minYearsAtCompany must be an integer >= 1`);
+    for (const m of cond?.market ?? []) if (!MARKET_MOODS.includes(m)) errs.push(`${where}: unknown market mood ${m}`);
   };
 
   for (const [key, ev] of Object.entries(c.events)) {
@@ -168,7 +169,7 @@ export function validateContent(c: Content): string[] {
     const g = item.gamble;
     if (item.category === 'invest' && !g) errs.push(`${where}: invest items need gamble`);
     if (item.category !== 'invest' && g) errs.push(`${where}: only invest items can gamble`);
-    if (g && (!MARKET_MOODS.every((m) => g.chance[m] > 0 && g.chance[m] < 1) || !(g.win > 1 && g.lose < 1 && g.lose >= 0)))
+    if (g && (!MARKET_MOODS.every((m) => g.chance[m] > 0 && g.chance[m] < 1) || !(g.win > 1 && g.lose < 1 && g.lose > -1)))
       errs.push(`${where}: invalid gamble`);
     if (item.category === 'invest') {
       if (item.price < MIN_STAKE) errs.push(`${where}: invest price must be >= ${MIN_STAKE}`);

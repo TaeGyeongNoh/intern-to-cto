@@ -3,7 +3,7 @@ import { CONTENT } from '../content';
 import { FIRE_ASSETS, LEGEND_FAST, ONE_COMPANY_MIN_YEARS } from '../content/endings';
 import { determineEnding, generateOffers, joinCompany, scoutEligible } from './career';
 import { createRng } from './rng';
-import { marketSalary } from './salary';
+import { hopFloor, marketSalary } from './salary';
 import { ovr } from './stats';
 import { makeState } from './testing';
 
@@ -19,7 +19,7 @@ describe('generateOffers', () => {
         expect(co.level).toBeGreaterThanOrEqual(o - 20);
         expect(co.level).toBeLessThanOrEqual(o + 3 + 4);
         const market = marketSalary(s, co);
-        expect(offer.salary).toBe(Math.min(Math.round(market * 1.3), Math.max(market, Math.round(s.salary * 1.03))));
+        expect(offer.salary).toBe(Math.min(Math.round(market * 1.3), Math.max(market, Math.round(s.salary * hopFloor(s.reputation)))));
       }
     }
   });

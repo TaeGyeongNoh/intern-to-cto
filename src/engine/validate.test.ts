@@ -127,6 +127,9 @@ describe('validateContent', () => {
         b: { id: 'b', name: 'b', category: 'gear', price: 100, text: 'b', effects: {}, gamble: g },
         d: { id: 'd', name: 'd', category: 'invest', price: 100, once: false, text: 'd', effects: {}, gamble: { ...g, win: 1 } },
         e: { id: 'e', name: 'e', category: 'invest', price: 50, text: 'e', effects: {}, gamble: g },
+        f: { id: 'f', name: 'f', category: 'invest', price: 100, once: false, text: 'f', effects: {}, gamble: { ...g, lose: -1 } },
+        k: { id: 'k', name: 'k', category: 'gear', price: 100, text: 'k', effects: {}, when: { market: ['moon' as 'bull'] } },
+        h: { id: 'h', name: 'h', category: 'invest', price: 100, once: false, text: 'h', effects: {}, gamble: { ...g, lose: -0.2 } },
       },
       market: { ...CONTENT.market, lines: { d: { win: ['x'], lose: [] } } },
     };
@@ -138,6 +141,10 @@ describe('validateContent', () => {
     expect(errs).toContain('shop e: invest items must be repeatable (once: false)');
     expect(errs).toContain('shop e: missing market lines');
     expect(errs).toContain('shop d: market lines need win and lose');
+    // 빚투(lose 음수)는 되지만 건 돈의 두 배 이상 잃는 건 막는다
+    expect(errs).toContain('shop f: invalid gamble');
+    expect(errs).not.toContain('shop h: invalid gamble');
+    expect(errs).toContain('shop k: unknown market mood moon');
   });
   it('시장: 전이표 합, 헤드라인, 단계 이름을 잡는다', () => {
     const c: Content = {

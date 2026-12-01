@@ -16,6 +16,6 @@ describe('CONTENT', () => {
     }
   });
   it('엔딩 17종', () => {
-    expect(CONTENT.endings).toHaveLength(17);
+    expect(CONTENT.endings).toHaveLength(18);
   });
 });

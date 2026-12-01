@@ -43,6 +43,8 @@ export type Condition = {
   missingCards?: CardId[];
   minStat?: Partial<Stats>;
   maxStat?: Partial<Stats>;
+  /** 그해 시장 분위기가 이 중 하나일 때만 (상점 진열 등) */
+  market?: MarketMood[];
   minTrait?: Record<string, number>;
 };
 
@@ -191,7 +193,7 @@ export type ShopItem = {
   /** 기본 true: 한 번 사면 다시 나오지 않는다 (`shop:{id}` 플래그) */
   once?: boolean;
   effects: Effects;
-  /** 투자: 건 금액(price는 최소 투자금)을 시장 분위기별 chance 확률로 × win, 아니면 × lose로 돌려받는다 */
+  /** 투자: 건 금액(price는 최소 투자금)을 시장 분위기별 chance 확률로 × win, 아니면 × lose로 돌려받는다. lose가 음수면 건 돈보다 더 잃는다(빚투, -1 초과) */
   gamble?: { chance: Record<MarketMood, number>; win: number; lose: number };
 };
 

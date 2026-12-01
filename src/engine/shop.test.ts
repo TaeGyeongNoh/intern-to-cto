@@ -5,6 +5,7 @@ import {
   ALL_IN_BURNOUT, buyItem, investChance, MIN_STAKE, nextMarket, ownedItems, pickShopItems, SAVINGS_RATE, SHOP_SLOTS, shopChoices, shopFlag, stakeOptions,
 } from './shop';
 import { makeState } from './testing';
+import { BANKRUPT_FLAG } from './shop';
 import { MARKET_MOODS, type Content, type MarketMood, type ShopItem } from './types';
 
 const item = (id: string, price: number, over: Partial<ShopItem> = {}): ShopItem => ({
@@ -56,6 +57,32 @@ describe('buyItem', () => {
     const outcomes = new Set<number>();
     for (let seed = 1; seed < 60; seed++) outcomes.add(buyItem(makeState({ assets: 1000 }), coin, createRng(seed)).state.assets);
     expect(outcomes).toEqual(new Set([3000, 200]));
+  });
+});
+
+describe('빚투 파산', () => {
+  const lev = item('lev', MIN_STAKE, { category: 'invest', once: false, gamble: { chance: { bull: 0.01, flat: 0.01, bear: 0.01 }, win: 2, lose: -0.2 } });
+  const lost = (assets: number, stake: number) => {
+    for (let seed = 1; seed < 200; seed++) {
+      const r = buyItem(makeState({ assets }), lev, createRng(seed), stake);
+      if (!r.gamble!.ok) return r;
+    }
+    throw new Error('no loss');
+  };
+  it('lose가 음수면 건 돈보다 더 잃는다 (반대매매 뒤 빚)', () => {
+    const r = lost(10000, 3000);
+    expect(r.gamble!.back).toBe(-600);
+    expect(r.state.assets).toBe(10000 - 3000 - 600);
+    expect(r.state.investNet).toBe(-3600);
+    expect(r.state.retired).toBe(false);
+    expect(r.state.flags).not.toContain(BANKRUPT_FLAG);
+  });
+  it('순자산이 0 아래로 내려가면 파산: 은퇴하고 플래그와 이야기를 남긴다', () => {
+    const r = lost(10000, 10000);
+    expect(r.state.assets).toBe(-2000);
+    expect(r.state.retired).toBe(true);
+    expect(r.state.flags).toContain(BANKRUPT_FLAG);
+    expect(r.state.record.story.at(-1)).toContain('파산');
   });
 });
 

@@ -27,6 +27,7 @@ export function matches(cond: Condition, s: GameState): boolean {
   if (cond.missingCards && cond.missingCards.every((x) => s.deck.includes(x))) return false;
   if (cond.minStat && statEntries(cond.minStat).some(([k, v]) => s.stats[k] < v)) return false;
   if (cond.maxStat && statEntries(cond.maxStat).some(([k, v]) => s.stats[k] > v)) return false;
+  if (cond.market && !cond.market.includes(s.market)) return false;
   if (cond.minTrait && Object.entries(cond.minTrait).some(([k, v]) => (s.traits[k] ?? 0) < v)) return false;
   return true;
 }
