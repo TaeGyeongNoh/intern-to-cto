@@ -18,10 +18,28 @@ export const REVIEW_CAP = 1.15;
 /** 이직 제안 상한 (시장가 대비) */
 export const OFFER_CAP = 1.3;
 
+/** 시장가의 기준 평판 (시작 20 남짓, 은퇴 때 중앙값 30 남짓의 사이) */
+export const REPUTATION_PIVOT = 25;
+
+/**
+ * 평판 보정: 기준 평판에서 1.0, 0이면 0.8, 55 이상이면 1.12. 위쪽은 완만하게(1억 이상 비율이 현실 기준표를 넘지 않게).
+ * 같은 직급·실력이라도 "그 사람 어때?" 평판 조회에서 처우가 갈린다는 디자인 값이다.
+ * 평판이 연봉에 안 들어가던 때는 40세 연봉이 평판 0~9와 65 이상에서 16%밖에 차이 나지 않았다.
+ */
+export function reputationFactor(reputation: number): number {
+  const d = reputation - REPUTATION_PIVOT;
+  return d < 0 ? Math.max(0.8, 1 + d / 125) : Math.min(1.12, 1 + d / 250);
+}
+
+/** 이직 제안 하한 (현 연봉 대비). 기준 평판이면 +3%, 평판이 바닥이면 5% 깎인 제안도 온다 */
+export function hopFloor(reputation: number): number {
+  return clamp(1.03 + (reputation - REPUTATION_PIVOT) / 300, 0.95, 1.08);
+}
+
 /** 이 회사에서 이 사람의 시장가 (만원). */
 export function marketSalary(s: GameState, company: Company): number {
   const skill = clamp(1 + (ovr(s.stats, s.position) - company.level) / 100, 0.85, 1.15);
-  return Math.round(company.baseSalary * skill * (TITLE_SALARY_MULT[s.title] ?? 1));
+  return Math.round(company.baseSalary * skill * reputationFactor(s.reputation) * (TITLE_SALARY_MULT[s.title] ?? 1));
 }
 
 /** 연말 평가 후 연봉: 별점만큼 오르되 시장가 × REVIEW_CAP을 넘지 않는다. 깎이지는 않는다. */
@@ -30,10 +48,10 @@ export function reviewSalary(s: GameState, rating: number, company: Company): nu
   return Math.max(s.salary, Math.min(raised, Math.round(marketSalary(s, company) * REVIEW_CAP)));
 }
 
-/** 이직 제안 연봉: 시장가와 현 연봉 +3% 중 큰 쪽, 시장가 × OFFER_CAP 상한. */
+/** 이직 제안 연봉: 시장가와 현 연봉 × 이직 하한(평판) 중 큰 쪽, 시장가 × OFFER_CAP 상한. */
 export function offerSalary(s: GameState, company: Company): number {
   const market = marketSalary(s, company);
-  return Math.min(Math.round(market * OFFER_CAP), Math.max(market, Math.round(s.salary * 1.03)));
+  return Math.min(Math.round(market * OFFER_CAP), Math.max(market, Math.round(s.salary * hopFloor(s.reputation))));
 }
 
 /** 연봉 협상 성공 시 별점 인상률에 더하는 몫 */

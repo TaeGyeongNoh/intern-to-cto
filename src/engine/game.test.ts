@@ -393,6 +393,18 @@ describe('상점', () => {
     expect(out.outcome?.ok).toBeDefined();
     expect(out.feed[0]).toContain('풀매수');
   });
+  it('빚투 풀매수로 순자산이 0 아래로 가면 그 자리에서 파산 엔딩', () => {
+    const lev = { id: 'lev', name: '빚투', category: 'invest' as const, price: 100, once: false, text: 'lev', effects: {}, gamble: { chance: { bull: 0.01, flat: 0.01, bear: 0.01 }, win: 2, lose: -0.2 } };
+    const cl: Content = { ...c, shop: { lev }, market: { ...c.market, lines: { ...c.market.lines, lev: { win: ['w'], lose: ['l'] } } } };
+    const g = pastNegotiation(apply(atReview(10_000), { t: 'pick', i: 0 }, cl));
+    const p = pending(g);
+    if (p.kind !== 'shop') throw new Error('expected shop');
+    const i = shopChoices(p.items, g.state, cl).findIndex((x) => x.itemId === 'lev' && x.tier === 2);
+    const out = apply(g, { t: 'pick', i }, cl);
+    expect(out.state.assets).toBeLessThan(0);
+    expect(pending(out).kind).toBe('ended');
+    expect(out.state.endingId).toBe('bankrupt');
+  });
   it('아무것도 못 사면 상점은 건너뛴다', () => {
     const g = apply({ ...atReview(0), state: makeState({ assets: 0, salary: 0 }) }, { t: 'pick', i: 0 }, c);
     expect(pending(g).kind).not.toBe('shop');

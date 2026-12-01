@@ -16,6 +16,11 @@ describe('availableViews', () => {
 describe('matches', () => {
   const s = makeState({ yearsInCareer: 3, year: 2030, flags: ['a'], deck: ['apm'], traits: { x: 2 } });
   it('빈 조건은 통과', () => expect(matches({}, s)).toBe(true));
+  it('시장 분위기', () => {
+    expect(matches({ market: ['bull'] }, { ...s, market: 'bull' })).toBe(true);
+    expect(matches({ market: ['bull'] }, { ...s, market: 'bear' })).toBe(false);
+    expect(matches({ market: ['flat', 'bear'] }, { ...s, market: 'bear' })).toBe(true);
+  });
   it('루트', () => {
     expect(matches({ route: ['commerce'] }, s)).toBe(true);
     expect(matches({ route: ['finance'] }, s)).toBe(false);

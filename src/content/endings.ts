@@ -21,6 +21,8 @@ const resolveRate = (s: GameState) => (s.record.incidentsTotal ? s.record.incide
 export const ENDINGS: Ending[] = [
   { id: 'whatap', priority: 100, title: '관측성의 전설, 와탭에 가다', description: '이제 남의 회사 장애까지 잡아 주는 사람이 되었다.', check: (s) => s.flags.includes('whatap-joined') },
   { id: 'ai-replaced', priority: 95, title: 'AI에 대체된 개발자', description: '그래도 프롬프트는 여전히 네가 제일 잘 쓴다.', check: (s) => s.flags.includes('replaced-by-ai') },
+  // 빚투 풀매수로 순자산이 0 아래로 가면 그해 상점에서 바로 끝난다 (BANKRUPT_FLAG)
+  { id: 'bankrupt', priority: 92, title: '빚투 파산', description: '차트는 우상향이라고 했다. 내 계좌만 빼고. 이제 커밋 대신 개인회생 서류를 쓴다.', check: (s) => s.flags.includes('bankrupt') },
   { id: 'burnout', priority: 90, title: '번아웃 퇴사', description: '모든 알람을 끄고 제주도로 떠났다.', check: (s) => s.flags.includes('burnout-out') },
   { id: 'founder-exit', priority: 85, title: '창업 엑싯', description: '작게 시작해서, 결국 넘겼다.', check: (s) => s.flags.includes('founder') && s.flags.includes('exit') },
   { id: 'cto', priority: 75, title: 'AI 네이티브 CTO', description: '사람과 에이전트가 함께 일하는 조직을 이끈다.', check: (s) => s.title === 'CTO' },
